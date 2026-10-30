@@ -1,46 +1,44 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
-		event = { "BufReadPre", "BufNewFile" },
+		branch = "main",
+		lazy = false, -- main branch doesn't support lazy-loading
 		build = ":TSUpdate",
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter-textobjects",
-			"windwp/nvim-ts-autotag",
-		},
 		config = function()
-			-- import nvim-treesitter plugin
-			local treesitter = require("nvim-treesitter.configs")
-			-- configure treesitter
-			treesitter.setup({
-				-- enable syntax highlighting
-				highlight = {
-					enable = true,
-					-- Disable additional vim syntax highlighting
-					additional_vim_regex_highlighting = false,
-				},
-				-- enable indentation
-				indent = { enable = true },
-				-- enable autotagging (w/ nvim-ts-autotag plugin)
-				autotag = {
-					enable = true,
-				},
-				-- ensure these language parsers are installed
-				ensure_installed = {
-					"json",
-					"javascript",
-					"typescript",
-					"go",
-					"tsx",
-					"yaml",
-					"html",
-					"css",
-					"svelte",
-					"python",
-					"bash",
-				},
-				-- Skip parsers that are already in Neovim runtime
-				skip_installation = { "lua", "vim", "vimdoc", "markdown", "markdown_inline" },
+			-- install parsers (lua, vim, vimdoc, markdown, markdown_inline ship with Neovim)
+			require("nvim-treesitter").install({
+				"json",
+				"javascript",
+				"typescript",
+				"go",
+				"tsx",
+				"yaml",
+				"html",
+				"css",
+				"svelte",
+				"python",
+				"bash",
+			})
+
+			-- enable highlighting and indentation per buffer
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+				callback = function(args)
+					if pcall(vim.treesitter.start, args.buf) then
+						vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
+				end,
 			})
 		end,
+	},
+	{
+		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "main",
+		lazy = false,
+	},
+	{
+		"windwp/nvim-ts-autotag",
+		event = { "BufReadPre", "BufNewFile" },
+		opts = {},
 	},
 }
